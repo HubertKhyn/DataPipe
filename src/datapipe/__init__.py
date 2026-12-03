@@ -31,13 +31,28 @@ from datapipe.runtime import (
     process_records,
 )
 from datapipe.transforms.base import RowTransform
+from datapipe.transforms.expression import (
+    CalculateStepProtocol,
+    CompiledExpression,
+    Number,
+    checked_add,
+    checked_divide,
+    checked_multiply,
+    checked_subtract,
+    make_calculate_transform,
+    parse_expression,
+    require_finite_number,
+)
 
 __all__ = [
+    "CalculateStepProtocol",
+    "CompiledExpression",
     "ConfigError",
     "DataError",
     "DataPipeError",
     "InputError",
     "Mode",
+    "Number",
     "Origin",
     "OutputConfig",
     "OutputError",
@@ -58,6 +73,12 @@ __all__ = [
     "StepSummary",
     "StepValidator",
     "TransformRegistry",
-    "parse_config",
+    "checked_add",
+    "checked_divide",
+    "checked_multiply",
+    "checked_subtract",
+    "make_calculate_transform",
+    "parse_expression",
     "process_records",
+    "require_finite_number",
 ]
