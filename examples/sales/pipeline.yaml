@@ -1,0 +1,30 @@
+source:
+  type: csv
+  file: sales.csv
+
+mode: strict
+
+steps:
+  - filter:
+      column: country
+      operator: eq
+      value: CZ
+  - map:
+      column: price
+      operation: to_int
+  - map:
+      column: quantity
+      operation: to_int
+  - calculate:
+      column: total
+      expression: price * quantity
+  - group:
+      by: product
+  - aggregate:
+      column: total
+      operation: sum
+      as: total
+
+output:
+  type: json
+  file: result.json

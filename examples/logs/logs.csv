@@ -1,0 +1,7 @@
+timestamp,service,level,message
+2026-01-03T10:00:00Z,api,ERROR,timeout
+2026-01-03T10:01:00Z,web,INFO,started
+2026-01-03T10:02:00Z,api,ERROR,upstream unavailable
+2026-01-03T10:03:00Z,worker,ERROR,disk full
+2026-01-03T10:04:00Z,api,INFO,recovered
+2026-01-03T10:05:00Z,worker,ERROR,retry failed

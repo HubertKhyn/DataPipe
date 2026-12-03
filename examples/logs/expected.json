@@ -1,0 +1,10 @@
+[
+  {
+    "service": "api",
+    "count": 2
+  },
+  {
+    "service": "worker",
+    "count": 2
+  }
+]
