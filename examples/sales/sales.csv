@@ -1,0 +1,5 @@
+date,country,product,price,quantity
+2026-01-03,CZ,A,100,2
+2026-01-03,DE,B,150,1
+2026-01-04,CZ,B,200,3
+2026-01-05,CZ,A,100,4

@@ -1,0 +1,20 @@
+source:
+  type: jsonl
+  file: people.jsonl
+
+mode: strict
+plugins_dir: ../common/plugins
+
+steps:
+  - filter:
+      column: age
+      operator: ge
+      value: 18
+  - select:
+      columns: [name, email]
+  - normalize_email:
+      column: email
+
+output:
+  type: csv
+  file: result.csv

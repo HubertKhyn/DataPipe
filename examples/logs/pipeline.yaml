@@ -1,0 +1,20 @@
+source:
+  type: csv
+  file: logs.csv
+
+mode: strict
+
+steps:
+  - filter:
+      column: level
+      operator: eq
+      value: ERROR
+  - group:
+      by: service
+  - aggregate:
+      operation: count
+      as: count
+
+output:
+  type: json
+  file: result.json
