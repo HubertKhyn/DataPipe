@@ -10,6 +10,7 @@ from datapipe.model import Origin, Record, Scalar
 from datapipe.plan.steps import AggregateStep, AggregationSpec, GroupStep
 from datapipe.runtime import RunContext, process_records
 from datapipe.transforms.base import RowTransform
+from typing import TypeAlias
 
 __all__ = ["make_group_aggregate_transform"]
 
