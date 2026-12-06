@@ -4,6 +4,8 @@
 Kimi K3.1 + Continue agent
 Antigravity
 - Gemini 4 Hydrogen Medium
+- Gemini 4 Hydrogen High
+- Gemini 4 Neon Medium
 - Gemini 4 Neon High
 ## K čemu jsme AI využívali
 ### Příprava projektu a pomoc s vytvořením plánu
@@ -14,5 +16,9 @@ AI nám pomohla si smysluplně určit role v týmu tak, aby každý pracoval na 
 AI pomohla s kritickou revizí hraničních případů kontraktu A1 (validace `Origin`, rozlišení `bool` vs. `int`, rozsah `try` v `process_records`, výjimky a klonování `TransformRegistry`), implementací modulů `model`, `errors`, `runtime`, `config`, `registry`, `transforms.base` a návrhem unit testů.
 ### Bezpečný aritmetický interpret a numerické helpery (A2)
 AI pomohla s návrhem AST allowlist validátoru bez `eval`, ošetřením hranic (`__...__` identifikátory, `OverflowError`, `CalculateStepProtocol` pro B1), implementací `transforms/expression.py` a unit testy pro T05/E03.
+### Testovací harness, zlatá data a streaming vstupy (C1–C3)
+Agent v Antigravity pomohl s návrhem sdílených testovacích pomůcek (`CountingIterator`, `FakeSource`, `SpyReporter`, `SpySink`), přípravou zlatých scénářů `examples/` a implementací líných zdrojů `CsvSource` a `JsonlSource` včetně unit testů pro hraniční stavy a L08 hranice zachycení `DataError`.
 ## Situace, kdy návrh AI nebyl použitelný
 - V původním plánu A1 byla nepřesná formulace „odmítnout `True` jako číslo“ v kontextu `Record`, přestože `bool` je platný `Scalar` v datech záznamu; navíc v návrhu rozhraní chyběly veřejné read-only vlastnosti na `RunContext` (`mode`, `step_index`, `step_name`) a přesná specifikace výjimek u `Record`, `Origin` a `TransformRegistry.get`. Tyto mezery bylo nutné před implementací ručně vyjasnit a sjednotit.
+- Při implementaci testovacího harnessu (C1) jsem zpočátku pracoval s modelem Gemini 4 Hydrogen (High), který u `FakeSource.read()` uvedl návratový typ `Iterator[T]`, ale v unit testu nad výsledným objektem volal metodu `stream.close()`, kterou obecný `Iterator` nedeklaruje. Po kontrole v IDE a přepnutí na Gemini 4 Neon (Medium) jsme chybu opravili vrácením konkrétního typu `_FakeSourceStream[T]` s explicitní metodou `close()` a podporou context manageru.
+- V unit testu víceřádkového CSV (C2) AI zapsala testovací soubor přes `Path.write_text(..., encoding="utf-8")` bez parametru `newline="\n"`, což na Windows zapsalo `CRLF` a způsobilo pád porovnání vnořeného `\n` v uvozovkách; test bylo nutné opravit explicitním `newline="\n"`.
