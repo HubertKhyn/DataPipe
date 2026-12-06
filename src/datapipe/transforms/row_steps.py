@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+import math
 
 from datapipe.errors import DataError
-from datapipe.model import Record, Scalar
+from datapipe.model import Origin, Record, Scalar
 from datapipe.plan.steps import FilterStep, LimitStep, RenameStep, SelectStep
 from datapipe.runtime import RunContext, process_records
 from datapipe.transforms.base import RowTransform
@@ -28,34 +29,89 @@ def _validate_step_index(step_index: int) -> int:
     return step_index
 
 
+def _is_number(value: Scalar) -> bool:
+    return not isinstance(value, bool) and isinstance(value, (int, float))
+
+
 def _compare_values(
     left: Scalar,
     right: Scalar,
     op: str,
-    origin: Record["origin"] | None,
+    origin: Origin | None,
 ) -> bool:
-    if op == "eq":
-        return bool(left == right)
-    if op == "ne":
-        return bool(left != right)
-
-    # Ordering operators reject bool or None in operands.
-    if left is None or right is None or isinstance(left, bool) or isinstance(right, bool):
+    if left is None or right is None:
         raise DataError(
-            f"Operator {op!r} requires comparable non-null non-bool values, got {left!r} and {right!r}",
+            f"Operator {op!r} does not accept null values",
             reason="invalid_comparison",
             origin=origin,
         )
 
-    if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+    if op in ("eq", "ne"):
+        if isinstance(left, bool) or isinstance(right, bool):
+            if isinstance(left, bool) and isinstance(right, bool):
+                matched = left is right
+                return matched if op == "eq" else not matched
+            raise DataError(
+                f"Operator {op!r} cannot compare bool with {type(right if isinstance(left, bool) else left).__name__}",
+                reason="invalid_comparison",
+                origin=origin,
+            )
+
+        if isinstance(left, str) and isinstance(right, str):
+            matched = left == right
+            return matched if op == "eq" else not matched
+
+        if _is_number(left) and _is_number(right):
+            if isinstance(left, float) and not math.isfinite(left):
+                raise DataError(
+                    f"Non-finite float {left!r} in comparison",
+                    reason="non_finite_number",
+                    origin=origin,
+                )
+            if isinstance(right, float) and not math.isfinite(right):
+                raise DataError(
+                    f"Non-finite float {right!r} in comparison",
+                    reason="non_finite_number",
+                    origin=origin,
+                )
+            matched = left == right
+            return matched if op == "eq" else not matched
+
+        raise DataError(
+            f"Incompatible types for operator {op!r}: {type(left).__name__} vs {type(right).__name__}",
+            reason="invalid_comparison",
+            origin=origin,
+        )
+
+    # Ordering operators (<, <=, >, >=) reject bool or None in operands.
+    if isinstance(left, bool) or isinstance(right, bool):
+        raise DataError(
+            f"Operator {op!r} does not accept boolean operands",
+            reason="invalid_comparison",
+            origin=origin,
+        )
+
+    if _is_number(left) and _is_number(right):
+        if isinstance(left, float) and not math.isfinite(left):
+            raise DataError(
+                f"Non-finite float {left!r} in comparison",
+                reason="non_finite_number",
+                origin=origin,
+            )
+        if isinstance(right, float) and not math.isfinite(right):
+            raise DataError(
+                f"Non-finite float {right!r} in comparison",
+                reason="non_finite_number",
+                origin=origin,
+            )
         if op == "lt":
-            return left < right
+            return bool(left < right)
         if op == "le":
-            return left <= right
+            return bool(left <= right)
         if op == "gt":
-            return left > right
+            return bool(left > right)
         if op == "ge":
-            return left >= right
+            return bool(left >= right)
 
     if isinstance(left, str) and isinstance(right, str):
         if op == "lt":

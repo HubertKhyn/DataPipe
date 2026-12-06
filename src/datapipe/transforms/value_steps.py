@@ -6,7 +6,7 @@ from collections.abc import Iterator
 import math
 
 from datapipe.errors import DataError
-from datapipe.model import Record, Scalar
+from datapipe.model import Origin, Record, Scalar
 from datapipe.plan.steps import CalculateStep, MapStep
 from datapipe.runtime import RunContext, process_records
 from datapipe.transforms.base import RowTransform
@@ -28,7 +28,7 @@ def _validate_step_index(step_index: int) -> int:
     return step_index
 
 
-def _convert_scalar(value: Scalar, op: str, origin: Record["origin"] | None) -> Scalar:
+def _convert_scalar(value: Scalar, op: str, origin: Origin | None) -> Scalar:
     if value is None:
         raise DataError(
             f"Cannot apply {op!r} to null value",
@@ -45,26 +45,18 @@ def _convert_scalar(value: Scalar, op: str, origin: Record["origin"] | None) -> 
             )
         if isinstance(value, int):
             return value
-        if isinstance(value, float):
-            if not math.isfinite(value):
-                raise DataError(
-                    f"Cannot convert non-finite float {value!r} to int",
-                    reason="non_finite_number",
-                    origin=origin,
-                )
-            return int(value)
         if isinstance(value, str):
             stripped = value.strip()
             try:
                 return int(stripped)
             except ValueError as exc:
                 raise DataError(
-                    f"Cannot parse int from string {value!r}",
+                    f"Cannot parse integer from string {value!r}",
                     reason="invalid_conversion",
                     origin=origin,
                 ) from exc
         raise DataError(
-            f"Unsupported value type {type(value).__name__} for 'to_int'",
+            f"Map 'to_int' expects int or integer string, got {type(value).__name__}",
             reason="invalid_conversion",
             origin=origin,
         )
@@ -85,10 +77,17 @@ def _convert_scalar(value: Scalar, op: str, origin: Record["origin"] | None) -> 
                 )
             return value
         if isinstance(value, int):
-            result = float(value)
+            try:
+                result = float(value)
+            except OverflowError as exc:
+                raise DataError(
+                    "Integer value overflowed float range in map 'to_float'",
+                    reason="non_finite_result",
+                    origin=origin,
+                ) from exc
             if not math.isfinite(result):
                 raise DataError(
-                    "Float conversion overflow",
+                    "Float conversion produced non-finite result",
                     reason="non_finite_result",
                     origin=origin,
                 )
@@ -101,6 +100,12 @@ def _convert_scalar(value: Scalar, op: str, origin: Record["origin"] | None) -> 
                 raise DataError(
                     f"Cannot parse float from string {value!r}",
                     reason="invalid_conversion",
+                    origin=origin,
+                ) from exc
+            except OverflowError as exc:
+                raise DataError(
+                    f"Float string {value!r} overflowed float range",
+                    reason="non_finite_result",
                     origin=origin,
                 ) from exc
             if not math.isfinite(result):
@@ -117,13 +122,13 @@ def _convert_scalar(value: Scalar, op: str, origin: Record["origin"] | None) -> 
         )
 
     if op == "to_string":
-        if isinstance(value, bool):
+        if not isinstance(value, str):
             raise DataError(
-                "Cannot convert bool to string in map 'to_string'",
-                reason="invalid_conversion",
+                f"Map 'to_string' requires a string value, got {type(value).__name__}",
+                reason="invalid_string",
                 origin=origin,
             )
-        return str(value)
+        return value
 
     if not isinstance(value, str):
         raise DataError(
