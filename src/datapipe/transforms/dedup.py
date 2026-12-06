@@ -4,15 +4,16 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from typing import TypeAlias
+
 from datapipe.errors import DataError
-from datapipe.model import Record, Scalar
+from datapipe.model import Origin, Record, Scalar
 from datapipe.plan.steps import RemoveDuplicatesStep
 from datapipe.runtime import RunContext, process_records
 from datapipe.transforms.base import RowTransform
 
 __all__ = ["make_remove_duplicates_transform"]
 
-_KeyItem: TypeAlias = tuple[str, object]
+_KeyPart: TypeAlias = tuple[object, ...]
 
 
 def _validate_step_index(step_index: int) -> int:
@@ -25,9 +26,12 @@ def _validate_step_index(step_index: int) -> int:
     return step_index
 
 
-def _scalar_key_part(val: Scalar) -> tuple[str, object]:
+def _scalar_key_part(val: Scalar, *, col: str | None = None) -> _KeyPart:
     # Include exact type so int(1) and bool(True) or float(1.0) are distinguished cleanly.
-    return (type(val).__qualname__, val)
+    # Include column name when deduplicating across the full record (by=None).
+    if col is None:
+        return (type(val).__qualname__, val)
+    return (col, type(val).__qualname__, val)
 
 
 def make_remove_duplicates_transform(
@@ -38,11 +42,13 @@ def make_remove_duplicates_transform(
     _validate_step_index(step_index)
 
     def _transform(upstream: Iterator[Record], context: RunContext) -> Iterator[Record]:
-        seen: set[tuple[tuple[str, object], ...]] = set()
+        seen: set[tuple[_KeyPart, ...]] = set()
 
         def _apply(record: Record) -> Record | None:
             if step.by is None:
-                cols = tuple(record.data.keys())
+                key = tuple(
+                    _scalar_key_part(val, col=col) for col, val in record.data.items()
+                )
             else:
                 for col in step.by:
                     if col not in record.data:
@@ -51,9 +57,8 @@ def make_remove_duplicates_transform(
                             reason="missing_column",
                             origin=record.origin,
                         )
-                cols = step.by
+                key = tuple(_scalar_key_part(record.data[col]) for col in step.by)
 
-            key = tuple(_scalar_key_part(record.data[col]) for col in cols)
             if key in seen:
                 return None
             seen.add(key)
