@@ -1,16 +1,26 @@
 [project]
-name = "semestralka"
+name = "datapipe"
 version = "0.1.0"
-description = "Add your description here"
+description = "Declarative streaming ETL pipeline engine for CSV and JSON Lines"
 readme = "README.md"
 authors = [
     { name = "Hubert Khyn", email = "hubert.khyn@seznam.cz" }
 ]
-requires-python = ">=3.13"
-dependencies = []
+requires-python = ">=3.12"
+dependencies = [
+    "PyYAML>=6.0,<7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<10.0",
+]
 
 [project.scripts]
-semestralka = "semestralka:main"
+datapipe = "datapipe.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [build-system]
 requires = ["uv_build>=0.12.17,<0.13.0"]
