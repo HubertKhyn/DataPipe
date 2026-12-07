@@ -208,10 +208,14 @@ def make_group_aggregate_transform(
 
         list(process_records(upstream, context, _collect))
 
-        for group_vals, rows, first_origin in groups.values():
+        for group_position, (group_vals, rows, first_origin) in enumerate(
+            groups.values(), start=1
+        ):
             row_out: dict[str, Scalar] = dict(group_vals)
             for spec in aggregate_step.aggregations:
                 row_out[spec.alias] = _compute_aggregation(spec, rows, first_origin)
-            yield Record.synthetic(row_out, step_index=step_index)
+            yield Record.synthetic(
+                row_out, step_index=step_index, group_position=group_position
+            )
 
     return _transform
