@@ -45,7 +45,7 @@ def test_group_aggregate_operations_and_synthetic_records() -> None:
     out = list(t_agg(iter(rows), ctx))
 
     assert len(out) == 2
-    assert out[0].is_synthetic is True
+    assert out[0].origin == Origin(source="step:2:aggregate", position=1)
     assert out[0].data == {
         "dept": "eng",
         "total_rows": 3,
@@ -55,6 +55,7 @@ def test_group_aggregate_operations_and_synthetic_records() -> None:
         "min_salary": 100,
         "max_salary": 200,
     }
+    assert out[1].origin == Origin(source="step:2:aggregate", position=2)
     assert out[1].data == {
         "dept": "hr",
         "total_rows": 1,
