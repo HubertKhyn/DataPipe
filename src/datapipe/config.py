@@ -1,4 +1,4 @@
-"""Root configuration model and pure (I/O-free) root validation."""
+"""Root configuration model, pure root validation, and UTF-8 YAML loader."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, TypeAlias
+
+import yaml
 
 from datapipe.errors import ConfigError
 from datapipe.runtime import Mode
@@ -29,6 +31,7 @@ __all__ = [
     "PipelineConfig",
     "SourceConfig",
     "SourceType",
+    "load_config",
     "parse_config",
 ]
 
@@ -178,3 +181,25 @@ def parse_config(raw: object, config_path: Path) -> PipelineConfig:
         mode=mode,
         config_path=resolved_config_path,
     )
+
+
+def load_config(path: Path) -> PipelineConfig:
+    """Read a UTF-8 YAML configuration file with safe_load and validate its root."""
+    if not isinstance(path, Path):
+        raise TypeError(f"path must be a Path, got {type(path).__name__}")
+    resolved_path = path.resolve(strict=False)
+    try:
+        raw_text = resolved_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ConfigError(
+            f"Cannot read configuration file {resolved_path}: {exc}"
+        ) from exc
+
+    try:
+        raw_data = yaml.safe_load(raw_text)
+    except yaml.YAMLError as exc:
+        raise ConfigError(
+            f"Invalid YAML in {resolved_path}: {exc}"
+        ) from exc
+
+    return parse_config(raw_data, resolved_path)

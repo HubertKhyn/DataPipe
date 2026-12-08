@@ -1,4 +1,4 @@
-"""DataPipe core package exports (A1 shared foundation)."""
+"""DataPipe public package exports."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from datapipe.config import (
     PipelineConfig,
     SourceConfig,
     SourceType,
+    load_config,
     parse_config,
 )
 from datapipe.errors import (
@@ -18,6 +19,12 @@ from datapipe.errors import (
     OutputError,
     PlanError,
     PluginError,
+)
+from datapipe.execution import (
+    Execution,
+    Runner,
+    SinkFactory,
+    SourceFactory,
 )
 from datapipe.model import Origin, Record, Scalar
 from datapipe.registry import Registration, StepValidator, TransformRegistry
@@ -50,6 +57,7 @@ __all__ = [
     "ConfigError",
     "DataError",
     "DataPipeError",
+    "Execution",
     "InputError",
     "Mode",
     "Number",
@@ -66,9 +74,12 @@ __all__ = [
     "RowTransform",
     "RunContext",
     "RunSummary",
+    "Runner",
     "Scalar",
+    "SinkFactory",
     "SkipEvent",
     "SourceConfig",
+    "SourceFactory",
     "SourceType",
     "StepSummary",
     "StepValidator",
@@ -77,7 +88,9 @@ __all__ = [
     "checked_divide",
     "checked_multiply",
     "checked_subtract",
+    "load_config",
     "make_calculate_transform",
+    "parse_config",
     "parse_expression",
     "process_records",
     "require_finite_number",
