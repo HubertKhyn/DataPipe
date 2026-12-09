@@ -179,7 +179,9 @@ def _compile_steps(
                 (
                     agg_index,
                     "aggregate",
-                    make_group_aggregate_transform(step, agg_step, agg_index),
+                    make_group_aggregate_transform(
+                        step, agg_step, step_index, agg_index
+                    ),
                 )
             )
             idx += 2
