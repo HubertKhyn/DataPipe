@@ -7,6 +7,7 @@ golden files in ``examples/`` are never written.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from collections.abc import Callable
@@ -52,9 +53,15 @@ def test_people_cli_from_foreign_cwd(
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
 
+    env = dict(os.environ)
+    src = Path(__file__).resolve().parents[2] / "src"
+    env["PYTHONPATH"] = os.pathsep.join(p for p in (str(src), env.get("PYTHONPATH", "")) if p)
+    env["PYTHONIOENCODING"] = "utf-8"
+
     completed = subprocess.run(
         [sys.executable, "-m", "datapipe", str(people_dir / "pipeline.yaml")],
         cwd=elsewhere,
+        env=env,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -83,14 +90,24 @@ def test_people_schema_is_unknown_after_plugin(people_dir: Path) -> None:
     assert derive_output_schema(None, plan.steps) is None
 
 
-def test_people_golden_file_is_not_written(people_dir: Path, examples_dir: Path) -> None:
-    golden = examples_dir / "people" / "expected.csv"
-    before = golden.read_bytes()
+def snapshot(directory: Path) -> dict[str, tuple[int, int]]:
+    """Size and modification time of every file, to detect any write."""
+    return {
+        path.name: (path.stat().st_size, path.stat().st_mtime_ns)
+        for path in directory.iterdir()
+        if path.is_file()
+    }
+
+
+def test_people_examples_directory_is_not_written(people_dir: Path, examples_dir: Path) -> None:
+    # A result.csv may already exist there from running the README example by hand;
+    # the test only demands that running on a copy changes nothing in examples/.
+    original = examples_dir / "people"
+    before = snapshot(original)
 
     Runner.execute(load_config(people_dir / "pipeline.yaml"))
 
-    assert golden.read_bytes() == before
-    assert not (examples_dir / "people" / "result.csv").exists()
+    assert snapshot(original) == before
 
 
 # --- the normalize_email plugin on its own ----------------------------------------
