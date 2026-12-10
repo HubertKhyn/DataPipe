@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import shutil
-from collections.abc import Callable, Iterable, Iterator, Sequence
+import subprocess
+import sys
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Generic, TypeVar
@@ -330,3 +333,56 @@ def normalize_report_text(text: str, *, tmp_root: Path | None = None) -> str:
         for variant in {str(tmp_root), resolved, tmp_root.as_posix(), tmp_root.resolve().as_posix()}:
             normalized = normalized.replace(variant, "<TMP>")
     return normalized
+
+
+@dataclass(frozen=True)
+class CliRunResult:
+    """Captured result of invoking ``python -m datapipe`` in a subprocess."""
+
+    returncode: int
+    stdout: str
+    stderr: str
+    command: tuple[str, ...]
+    cwd: Path
+
+    @property
+    def stdout_lines(self) -> list[str]:
+        return self.stdout.splitlines()
+
+    @property
+    def stderr_lines(self) -> list[str]:
+        return self.stderr.splitlines()
+
+
+def run_datapipe_cli(
+    args: Sequence[str | Path],
+    *,
+    cwd: Path,
+    env: Mapping[str, str] | None = None,
+    timeout: float = 30.0,
+) -> CliRunResult:
+    """Execute ``sys.executable -m datapipe <args>`` in an isolated subprocess."""
+    command = (sys.executable, "-m", "datapipe", *(str(arg) for arg in args))
+    process_env = dict(os.environ)
+    process_env.setdefault("PYTHONUTF8", "1")
+    process_env.setdefault("PYTHONIOENCODING", "utf-8")
+    if env is not None:
+        process_env.update(env)
+
+    completed = subprocess.run(
+        command,
+        cwd=cwd,
+        env=process_env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=timeout,
+        check=False,
+    )
+    return CliRunResult(
+        returncode=completed.returncode,
+        stdout=completed.stdout,
+        stderr=completed.stderr,
+        command=command,
+        cwd=cwd,
+    )

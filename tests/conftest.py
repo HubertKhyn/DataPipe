@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from tests.harness import (
+    CliRunResult,
     CountingIterator,
     FakeSource,
     SpyReporter,
     SpySink,
     copy_scenario_to,
+    run_datapipe_cli,
 )
 
 
@@ -67,3 +69,22 @@ def scenario_copy(
         return copy_scenario_to(name, tmp_path, examples_root=examples_dir)
 
     return _copy
+
+
+@pytest.fixture
+def run_cli(
+    tmp_path: Path,
+) -> Callable[..., CliRunResult]:
+    """Run ``python -m datapipe`` in a subprocess, defaulting to an isolated CWD."""
+
+    def _run(
+        args: Sequence[str | Path],
+        *,
+        cwd: Path | None = None,
+        env: Mapping[str, str] | None = None,
+        timeout: float = 30.0,
+    ) -> CliRunResult:
+        run_cwd = cwd if cwd is not None else tmp_path
+        return run_datapipe_cli(args, cwd=run_cwd, env=env, timeout=timeout)
+
+    return _run
