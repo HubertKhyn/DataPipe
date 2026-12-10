@@ -13,6 +13,5 @@
 
 ## Známá omezení (aktuální stav)
 
-- `datapipe.plugins.discovery` (D4) zatím není v repozitáři; `Runner.execute` jej importuje líně pouze při explicitním `plugins_dir` (jinak vyvolá `PluginError`).
 - `CsvSource` v režimu `skip` přeskakuje pouze úspěšně přečtené logické záznamy s chybným počtem sloupců; neuzavřená uvozovka nebo porušená syntaxe uvozovek (`csv.Error` při `strict=True`) je vždy fatální `InputError`.
 - `JsonlSource` považuje prázdný 0B soubor za platný prázdný vstup, ale prázdný nebo bílými znaky vyplněný řádek uvnitř souboru za chybný záznam (`DataError`).
