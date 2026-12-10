@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 import math
+from typing import TypeAlias
 
 from datapipe.errors import DataError
 from datapipe.model import Origin, Record, Scalar
@@ -12,6 +13,8 @@ from datapipe.runtime import RunContext, process_records
 from datapipe.transforms.base import RowTransform
 
 __all__ = ["make_sort_transform"]
+
+_SortScalar: TypeAlias = int | float | str
 
 
 def _validate_step_index(step_index: int) -> int:
@@ -24,11 +27,18 @@ def _validate_step_index(step_index: int) -> int:
     return step_index
 
 
-def _sort_key_part(val: Scalar, col: str, origin: Origin | None) -> tuple[int, object]:
-    """Build a comparable sort key part that rejects bool and non-finite floats."""
+def _sort_key_part(
+    val: Scalar,
+    col: str,
+    origin: Origin | None,
+) -> tuple[str, _SortScalar]:
+    """Validate one sort key value (rejecting None, bool, and non-finite floats)."""
     if val is None:
-        # Nulls first in ascending order; reversed cleanly when direction == "desc".
-        return (0, 0)
+        raise DataError(
+            f"Cannot sort column {col!r} containing null value",
+            reason="invalid_sort_value",
+            origin=origin,
+        )
     if isinstance(val, bool):
         raise DataError(
             f"Cannot sort column {col!r} containing boolean value {val!r}",
@@ -42,9 +52,9 @@ def _sort_key_part(val: Scalar, col: str, origin: Origin | None) -> tuple[int, o
                 reason="non_finite_number",
                 origin=origin,
             )
-        return (1, val)
+        return ("number", val)
     if isinstance(val, str):
-        return (2, val)
+        return ("str", val)
 
     raise DataError(
         f"Unsupported value type {type(val).__name__} in sort column {col!r}",
@@ -54,26 +64,42 @@ def _sort_key_part(val: Scalar, col: str, origin: Origin | None) -> tuple[int, o
 
 
 def make_sort_transform(step: SortStep, step_index: int) -> RowTransform:
-    """Build a transform sorting records by step.by in step.direction order."""
+    """Build a blocking stable sort transform validating keys before buffering."""
     _validate_step_index(step_index)
 
     def _transform(upstream: Iterator[Record], context: RunContext) -> Iterator[Record]:
-        validated_records: list[Record] = []
-        keyed: list[tuple[tuple[tuple[int, object], ...], int, Record]] = []
+        expected_categories: list[str | None] = [None] * len(step.by)
+        keyed: list[tuple[tuple[_SortScalar, ...], int, Record]] = []
 
         def _collect(record: Record) -> Record:
-            parts: list[tuple[int, object]] = []
-            for col in step.by:
+            categories: list[str] = []
+            values: list[_SortScalar] = []
+            for idx, col in enumerate(step.by):
                 if col not in record.data:
                     raise DataError(
                         f"Column {col!r} missing in record during sort",
                         reason="missing_column",
                         origin=record.origin,
                     )
-                parts.append(_sort_key_part(record.data[col], col, record.origin))
-            idx = len(validated_records)
-            validated_records.append(record)
-            keyed.append((tuple(parts), idx, record))
+                category, key_val = _sort_key_part(
+                    record.data[col], col, record.origin
+                )
+                expected = expected_categories[idx]
+                if expected is not None and expected != category:
+                    raise DataError(
+                        f"Incompatible types in sort column {col!r}: "
+                        f"expected {expected}, got {category}",
+                        reason="invalid_sort_value",
+                        origin=record.origin,
+                    )
+                categories.append(category)
+                values.append(key_val)
+
+            # Commit type categories and buffer entry only after all keys pass.
+            for idx, category in enumerate(categories):
+                if expected_categories[idx] is None:
+                    expected_categories[idx] = category
+            keyed.append((tuple(values), len(keyed), record))
             return record
 
         list(process_records(upstream, context, _collect))
