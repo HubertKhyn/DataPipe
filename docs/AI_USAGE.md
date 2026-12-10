@@ -22,6 +22,8 @@ Agent v Antigravity pomohl s návrhem sdílených testovacích pomůcek (`Counti
 AI pomohla s přechodem balíčku na `datapipe` v `pyproject.toml`, doplněním `load_config` přes `yaml.safe_load`, implementací `SourceFactory`/`SinkFactory`/`Execution`/`Runner`, CLI (`cli.py`, `__main__.py`) a unit/subprocess testy pro E01, E13 a E14.
 ### První CSV vertikála a integrace M2 (A4)
 AI pomohla s dohledáním nesouladu signatury `make_group_aggregate_transform` po merge B4 v `execution.py` a napsáním integračních testů `tests/integration/test_vertical_csv.py` (L01, CSV→JSON/CSV, `strict`/`skip`, `limit: 0`/`2`, ochrana cíle).
+### Integrační behaviorální důkazy lazy/skip/close (A5)
+AI pomohla s napsáním integračních testů `test_lazy_runtime.py`, `test_skip_boundaries.py` a `test_aggregate_identity.py` pokrývajících L03, L06, L08 a L09 v celém řetězci.
 ## Situace, kdy návrh AI nebyl použitelný
 - V původním plánu A1 byla nepřesná formulace „odmítnout `True` jako číslo“ v kontextu `Record`, přestože `bool` je platný `Scalar` v datech záznamu; navíc v návrhu rozhraní chyběly veřejné read-only vlastnosti na `RunContext` (`mode`, `step_index`, `step_name`) a přesná specifikace výjimek u `Record`, `Origin` a `TransformRegistry.get`. Tyto mezery bylo nutné před implementací ručně vyjasnit a sjednotit.
 - Při implementaci testovacího harnessu (C1) jsem zpočátku pracoval s modelem Gemini 4 Hydrogen (High), který u `FakeSource.read()` uvedl návratový typ `Iterator[T]`, ale v unit testu nad výsledným objektem volal metodu `stream.close()`, kterou obecný `Iterator` nedeklaruje. Po kontrole v IDE a přepnutí na Gemini 4 Neon (Medium) jsme chybu opravili vrácením konkrétního typu `_FakeSourceStream[T]` s explicitní metodou `close()` a podporou context manageru.
