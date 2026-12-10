@@ -239,6 +239,7 @@ docs/                        architektura, algoritmy a využití AI
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): architektura a hlavní návrhová rozhodnutí
 - [docs/ALGORITHMS.md](docs/ALGORITHMS.md): algoritmy kroků, paměťová náročnost a typová pravidla
 - [docs/AI_USAGE.md](docs/AI_USAGE.md): jak tým používal nástroje AI
+- [docs/ACCEPTANCE_VERIFICATION.md](docs/ACCEPTANCE_VERIFICATION.md): ověření akceptační matice (54 testovacích ID) a čisté instalace
 
 ## Autoři
 
