@@ -10,6 +10,7 @@ from datapipe.model import Origin, Record
 from datapipe.plan.steps import SortStep
 from datapipe.runtime import RunContext
 from datapipe.transforms.sort_step import make_sort_transform
+from tests.harness import CountingIterator
 
 
 def _ctx(mode: str = "strict", step_index: int = 1, step_name: str = "sort") -> RunContext:
@@ -69,3 +70,43 @@ def test_sort_rejects_null_bool_mixed_types_and_missing_column_in_strict_and_ski
     assert out == [valid_num_2, valid_num]
     summary = ctx_skip.finish_summary(Path("out.json"), written=len(out))
     assert summary.skipped == 4
+
+
+def test_sort_multi_key_lexicographic_order_and_empty_input() -> None:
+    rows = [
+        Record({"dept": "eng", "score": 20, "id": "e1"}, origin=Origin("s", 1)),
+        Record({"dept": "hr", "score": 10, "id": "h1"}, origin=Origin("s", 2)),
+        Record({"dept": "eng", "score": 10, "id": "e2"}, origin=Origin("s", 3)),
+        Record({"dept": "eng", "score": 20, "id": "e3"}, origin=Origin("s", 4)),
+    ]
+
+    t_asc = make_sort_transform(SortStep(by=("dept", "score"), direction="asc"), 1)
+    assert [r.data["id"] for r in t_asc(iter(rows), _ctx())] == ["e2", "e1", "e3", "h1"]
+
+    t_desc = make_sort_transform(SortStep(by=("dept", "score"), direction="desc"), 1)
+    assert [r.data["id"] for r in t_desc(iter(rows), _ctx())] == ["h1", "e1", "e3", "e2"]
+
+    # Empty input produces empty output without error.
+    assert list(t_asc(iter([]), _ctx())) == []
+
+
+def test_sort_l04_exhausts_counting_iterator_before_first_yield() -> None:
+    rows = [
+        Record({"k": 3}, origin=Origin("s", 1)),
+        Record({"k": 1}, origin=Origin("s", 2)),
+        Record({"k": 2}, origin=Origin("s", 3)),
+    ]
+    counting = CountingIterator(rows)
+    stream = make_sort_transform(SortStep(by=("k",), direction="asc"), 1)(
+        counting, _ctx()
+    )
+    assert counting.next_count == 0
+    assert counting.exhausted is False
+
+    first = next(stream)
+    assert first.data["k"] == 1
+    assert counting.exhausted is True
+    assert counting.next_count == 4
+
+    stream.close()
+    assert counting.closed is True
