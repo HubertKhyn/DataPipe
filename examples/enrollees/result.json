@@ -1,0 +1,12 @@
+[
+  {"city": "city_98", "enrollees": 74, "cdi": 0.949, "avg_experience": 12.85135135135135, "avg_training_hours": 75.27027027027027, "job_change_pct": 9.45945945945946},
+  {"city": "city_75", "enrollees": 279, "cdi": 0.939, "avg_experience": 12.731182795698924, "avg_training_hours": 64.05734767025089, "job_change_pct": 8.960573476702509},
+  {"city": "city_28", "enrollees": 177, "cdi": 0.939, "avg_experience": 10.40677966101695, "avg_training_hours": 62.50282485875706, "job_change_pct": 7.909604519774011},
+  {"city": "city_114", "enrollees": 1240, "cdi": 0.926, "avg_experience": 11.698387096774194, "avg_training_hours": 60.88951612903226, "job_change_pct": 9.919354838709678},
+  {"city": "city_97", "enrollees": 95, "cdi": 0.925, "avg_experience": 12.23157894736842, "avg_training_hours": 70.65263157894736, "job_change_pct": 7.368421052631579},
+  {"city": "city_89", "enrollees": 64, "cdi": 0.925, "avg_experience": 8.84375, "avg_training_hours": 76.796875, "job_change_pct": 25.0},
+  {"city": "city_104", "enrollees": 281, "cdi": 0.924, "avg_experience": 11.345195729537366, "avg_training_hours": 64.68327402135232, "job_change_pct": 9.252669039145907},
+  {"city": "city_83", "enrollees": 128, "cdi": 0.923, "avg_experience": 10.8984375, "avg_training_hours": 73.3984375, "job_change_pct": 16.40625},
+  {"city": "city_103", "enrollees": 4088, "cdi": 0.92, "avg_experience": 11.756360078277886, "avg_training_hours": 65.78644814090019, "job_change_pct": 21.55088062622309},
+  {"city": "city_160", "enrollees": 793, "cdi": 0.92, "avg_experience": 11.023959646910466, "avg_training_hours": 67.63430012610341, "job_change_pct": 24.59016393442623}
+]

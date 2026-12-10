@@ -1,0 +1,6 @@
+[
+  {"income_tier": "High", "countries": 30, "avg_gdpp": 47053.333333333336, "avg_life_expec": 80.32333333333334, "avg_child_mort": 5.2266666666666675, "avg_health_spend": 4221.669999999999, "avg_trade_balance_pct": 7.863333333333333},
+  {"income_tier": "Upper-Middle", "countries": 27, "avg_gdpp": 15233.333333333334, "avg_life_expec": 75.61111111111111, "avg_child_mort": 13.57777777777778, "avg_health_spend": 1047.3074074074075, "avg_trade_balance_pct": 3.6999999999999993},
+  {"income_tier": "Lower-Middle", "countries": 61, "avg_gdpp": 4909.016393442623, "avg_life_expec": 71.18196721311475, "avg_child_mort": 28.693442622950823, "avg_health_spend": 309.82326229508203, "avg_trade_balance_pct": -6.768852459016392},
+  {"income_tier": "Low", "countries": 49, "avg_gdpp": 870.6938775510204, "avg_life_expec": 61.01020408163265, "avg_child_mort": 84.02857142857144, "avg_health_spend": 54.03726734693877, "avg_trade_balance_pct": -18.129936734693878}
+]

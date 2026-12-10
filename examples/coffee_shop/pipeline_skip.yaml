@@ -1,0 +1,66 @@
+source:
+  type: csv
+  file: coffee_shop_revenue.csv
+
+mode: skip
+plugins_dir: ../common/plugins
+
+steps:
+  - map:
+      column: Number_of_Customers_Per_Day
+      operation: to_int
+  - map:
+      column: Average_Order_Value
+      operation: to_float
+  - map:
+      column: Operating_Hours_Per_Day
+      operation: to_int
+  - map:
+      column: Number_of_Employees
+      operation: to_int
+  - map:
+      column: Marketing_Spend_Per_Day
+      operation: to_float
+  - map:
+      column: Location_Foot_Traffic
+      operation: to_int
+  - map:
+      column: Daily_Revenue
+      operation: to_float
+  - require_non_negative:
+      column: Daily_Revenue
+  - calculate:
+      column: expected_gross
+      expression: Number_of_Customers_Per_Day * Average_Order_Value
+  - calculate:
+      column: revenue_per_employee
+      expression: Daily_Revenue / Number_of_Employees
+  - calculate:
+      column: conversion_ratio
+      expression: Number_of_Customers_Per_Day / Location_Foot_Traffic
+  - group:
+      by: Number_of_Employees
+  - aggregate:
+      operations:
+        - operation: count
+          as: days
+        - column: Daily_Revenue
+          operation: average
+          as: avg_daily_revenue
+        - column: expected_gross
+          operation: average
+          as: avg_expected_gross
+        - column: revenue_per_employee
+          operation: average
+          as: avg_revenue_per_employee
+        - column: conversion_ratio
+          operation: average
+          as: avg_conversion_ratio
+  - sort:
+      by:
+        - avg_revenue_per_employee
+      direction: desc
+
+output:
+  type: json
+  file: result_skip.json

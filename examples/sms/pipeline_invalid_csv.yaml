@@ -1,0 +1,13 @@
+source:
+  type: csv
+  file: sms.csv
+
+mode: skip
+
+steps:
+  - limit:
+      count: 1000
+
+output:
+  type: json
+  file: result_invalid_csv.json

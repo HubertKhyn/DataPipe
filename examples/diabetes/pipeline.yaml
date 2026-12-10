@@ -1,0 +1,66 @@
+source:
+  type: csv
+  file: diabetes2.csv
+
+mode: skip
+plugins_dir: ../common/plugins
+
+steps:
+  - map:
+      column: Pregnancies
+      operation: to_int
+  - map:
+      column: Glucose
+      operation: to_int
+  - map:
+      column: BloodPressure
+      operation: to_int
+  - map:
+      column: BMI
+      operation: to_float
+  - map:
+      column: Age
+      operation: to_int
+  - map:
+      column: Outcome
+      operation: to_int
+  - filter:
+      column: Glucose
+      operator: gt
+      value: 0
+  - filter:
+      column: BloodPressure
+      operator: gt
+      value: 0
+  - calculate:
+      column: outcome_pct
+      expression: Outcome * 100
+  - classify_bmi:
+      column: BMI
+      target: bmi_category
+  - group:
+      by: bmi_category
+  - aggregate:
+      operations:
+        - operation: count
+          as: patients
+        - column: Glucose
+          operation: average
+          as: avg_glucose
+        - column: BMI
+          operation: average
+          as: avg_bmi
+        - column: Age
+          operation: average
+          as: avg_age
+        - column: outcome_pct
+          operation: average
+          as: diabetes_pct
+  - sort:
+      by:
+        - diabetes_pct
+      direction: desc
+
+output:
+  type: json
+  file: result.json

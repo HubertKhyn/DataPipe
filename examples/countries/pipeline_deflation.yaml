@@ -1,0 +1,34 @@
+source:
+  type: csv
+  file: Country-data.csv
+
+mode: strict
+
+steps:
+  - map:
+      column: inflation
+      operation: to_float
+  - map:
+      column: gdpp
+      operation: to_int
+  - map:
+      column: life_expec
+      operation: to_float
+  - filter:
+      column: inflation
+      operator: lt
+      value: 0
+  - select:
+      columns:
+        - country
+        - inflation
+        - gdpp
+        - life_expec
+  - sort:
+      by:
+        - inflation
+      direction: asc
+
+output:
+  type: csv
+  file: result_deflation.csv

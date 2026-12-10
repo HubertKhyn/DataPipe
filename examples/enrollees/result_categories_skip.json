@@ -1,0 +1,6 @@
+[
+  {"experience_category": "Mírně pokročilý", "enrollees": 6172, "avg_experience": 4.87200259235256, "avg_training_hours": 65.699611147116, "job_change_pct": 30.994815294880105},
+  {"experience_category": "Pokročilý", "enrollees": 5353, "avg_experience": 11.08649355501588, "avg_training_hours": 65.63758640014944, "job_change_pct": 20.773398094526435},
+  {"experience_category": "Expert", "enrollees": 4691, "avg_experience": 19.19526753357493, "avg_training_hours": 64.64144105734385, "job_change_pct": 15.561713920272863},
+  {"experience_category": "Začátečník", "enrollees": 2114, "avg_experience": 1.2852412488174079, "avg_training_hours": 63.57615894039735, "job_change_pct": 38.41059602649007}
+]

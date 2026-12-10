@@ -1,0 +1,44 @@
+source:
+  type: jsonl
+  file: sms.jsonl
+
+mode: strict
+plugins_dir: ../common/plugins
+
+steps:
+  - map:
+      column: label
+      operation: lower
+  - map:
+      column: message
+      operation: strip
+  - extract_sms_features:
+      column: message
+      length_col: msg_length
+      has_digits_col: has_digits
+  - calculate:
+      column: digits_pct
+      expression: has_digits * 100
+  - group:
+      by: label
+  - aggregate:
+      operations:
+        - operation: count
+          as: messages
+        - column: msg_length
+          operation: average
+          as: avg_length
+        - column: msg_length
+          operation: max
+          as: max_length
+        - column: digits_pct
+          operation: average
+          as: has_digits_pct
+  - sort:
+      by:
+        - messages
+      direction: desc
+
+output:
+  type: json
+  file: result_jsonl.json

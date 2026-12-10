@@ -1,0 +1,67 @@
+source:
+  type: csv
+  file: Country-data.csv
+
+mode: strict
+plugins_dir: ../common/plugins
+
+steps:
+  - map:
+      column: gdpp
+      operation: to_int
+  - map:
+      column: income
+      operation: to_int
+  - map:
+      column: child_mort
+      operation: to_float
+  - map:
+      column: exports
+      operation: to_float
+  - map:
+      column: health
+      operation: to_float
+  - map:
+      column: imports
+      operation: to_float
+  - map:
+      column: life_expec
+      operation: to_float
+  - calculate:
+      column: trade_balance_pct
+      expression: exports - imports
+  - calculate:
+      column: health_spend_per_capita
+      expression: gdpp * health / 100
+  - classify_income_tier:
+      column: gdpp
+      target: income_tier
+  - group:
+      by: income_tier
+  - aggregate:
+      operations:
+        - operation: count
+          as: countries
+        - column: gdpp
+          operation: average
+          as: avg_gdpp
+        - column: life_expec
+          operation: average
+          as: avg_life_expec
+        - column: child_mort
+          operation: average
+          as: avg_child_mort
+        - column: health_spend_per_capita
+          operation: average
+          as: avg_health_spend
+        - column: trade_balance_pct
+          operation: average
+          as: avg_trade_balance_pct
+  - sort:
+      by:
+        - avg_gdpp
+      direction: desc
+
+output:
+  type: json
+  file: result.json

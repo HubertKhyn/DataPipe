@@ -1,0 +1,53 @@
+source:
+  type: csv
+  file: enrollees.csv
+
+mode: strict
+plugins_dir: plugins
+
+steps:
+  - select:
+      columns:
+        - enrollee_id
+        - city
+        - experience
+        - training_hours
+        - target
+  - map:
+      column: experience
+      operation: to_int
+  - map:
+      column: training_hours
+      operation: to_float
+  - map:
+      column: target
+      operation: to_float
+  - calculate:
+      column: target_pct
+      expression: target * 100
+  - categorize_experience:
+      column: experience
+      target: experience_category
+  - group:
+      by: experience_category
+  - aggregate:
+      operations:
+        - operation: count
+          as: enrollees
+        - column: experience
+          operation: average
+          as: avg_experience
+        - column: training_hours
+          operation: average
+          as: avg_training_hours
+        - column: target_pct
+          operation: average
+          as: job_change_pct
+  - sort:
+      by:
+        - enrollees
+      direction: desc
+
+output:
+  type: json
+  file: result_categories_strict.json

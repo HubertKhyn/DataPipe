@@ -1,0 +1,41 @@
+source:
+  type: csv
+  file: coffee_shop_revenue.csv
+
+mode: strict
+plugins_dir: ../common/plugins
+
+steps:
+  - map:
+      column: Number_of_Customers_Per_Day
+      operation: to_int
+  - map:
+      column: Average_Order_Value
+      operation: to_float
+  - map:
+      column: Operating_Hours_Per_Day
+      operation: to_int
+  - map:
+      column: Number_of_Employees
+      operation: to_int
+  - map:
+      column: Location_Foot_Traffic
+      operation: to_int
+  - map:
+      column: Daily_Revenue
+      operation: to_float
+  - require_non_negative:
+      column: Daily_Revenue
+  - group:
+      by: Number_of_Employees
+  - aggregate:
+      operations:
+        - operation: count
+          as: days
+        - column: Daily_Revenue
+          operation: average
+          as: avg_daily_revenue
+
+output:
+  type: json
+  file: result_strict.json

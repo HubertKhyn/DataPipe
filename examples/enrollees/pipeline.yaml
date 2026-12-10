@@ -1,0 +1,71 @@
+source:
+  type: csv
+  file: enrollees.csv
+
+mode: strict
+
+steps:
+  - filter:
+      column: city_development_index
+      operator: is_not_null
+  - filter:
+      column: training_hours
+      operator: is_not_null
+  - filter:
+      column: experience
+      operator: is_not_null
+  - select:
+      columns:
+        - city
+        - city_development_index
+        - experience
+        - training_hours
+        - target
+  - map:
+      column: city_development_index
+      operation: to_float
+  - map:
+      column: experience
+      operation: to_int
+  - map:
+      column: training_hours
+      operation: to_float
+  - map:
+      column: target
+      operation: to_float
+  - calculate:
+      column: target_pct
+      expression: target * 100
+  - group:
+      by: city
+  - aggregate:
+      operations:
+        - operation: count
+          as: enrollees
+        - column: city_development_index
+          operation: max
+          as: cdi
+        - column: experience
+          operation: average
+          as: avg_experience
+        - column: training_hours
+          operation: average
+          as: avg_training_hours
+        - column: target_pct
+          operation: average
+          as: job_change_pct
+  - filter:
+      column: enrollees
+      operator: ge
+      value: 50
+  - sort:
+      by:
+        - cdi
+        - enrollees
+      direction: desc
+  - limit:
+      count: 10
+
+output:
+  type: json
+  file: result.json
